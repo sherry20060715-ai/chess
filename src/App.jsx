@@ -604,6 +604,8 @@ export default function App() {
         )}
       </div>
 
+      <div className="version">版本：{__BUILD_TIME__}</div>
+
       {showSetup && (
         <SetupModal
           initial={settings}

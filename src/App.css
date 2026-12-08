@@ -51,7 +51,8 @@ h2 { font-size: 1rem; margin: 16px 0 8px; color: #ccc; }
 .board-wrap { position: relative; }
 
 .board {
-  --sq: min(11vw, 68px);
+  /* 8 格 + 棋盤邊框 20px + 評估條 36px + 頁面左右留白，手機上也不會超出螢幕 */
+  --sq: min(calc((100vw - 92px) / 8), 68px);
   display: grid;
   grid-template-columns: repeat(8, var(--sq));
   grid-template-rows: repeat(8, var(--sq));
@@ -401,3 +402,18 @@ button.small { padding: 4px 10px; font-size: 0.85rem; }
   from { transform: translate(calc(var(--dx) * var(--sq)), calc(var(--dy) * var(--sq))); }
   to { transform: translate(0, 0); }
 }
+
+/* ---------- 手機版 ---------- */
+@media (max-width: 600px) {
+  .app { padding: 12px 8px 32px; }
+  h1 { font-size: 1.5rem; }
+  .board { border-width: 6px; --sq: min(calc((100vw - 60px) / 8), 68px); }
+  .arrow-layer { top: 6px; left: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
+  .board-row { gap: 6px; }
+  .eval-bar { width: 20px; }
+  .eval-label { font-size: 7.5px; letter-spacing: -0.5px; }
+  .clock { font-size: 1.2rem; min-width: 84px; padding: 3px 10px; }
+  .panel, .review-panel { width: 100%; }
+}
+
+.version { margin-top: 18px; font-size: 0.75rem; color: #777; }
