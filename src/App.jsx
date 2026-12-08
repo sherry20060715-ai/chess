@@ -13,9 +13,8 @@ import { MATE } from './ai.js'
 import { playMove, playCapture, unlockAudio } from './sound.js'
 import ReviewPanel, { Badge } from './Review.jsx'
 import { classifyGame } from './review.js'
+import { PieceSVG } from './pieces.jsx'
 
-// 使用實心符號並以 CSS 上色，︎ 強制以文字（非 emoji）顯示
-const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
 const NAME = { k: '國王', q: '皇后', r: '城堡', b: '主教', n: '騎士', p: '士兵' }
 const COLOR_NAME = { w: '白方', b: '黑方' }
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
@@ -73,7 +72,7 @@ function Piece({ piece, anim }) {
       style={style}
       title={COLOR_NAME[piece.color] + NAME[piece.type]}
     >
-      {GLYPH[piece.type]}{'︎'}
+      <PieceSVG type={piece.type} color={piece.color} />
     </span>
   )
 }

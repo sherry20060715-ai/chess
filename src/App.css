@@ -87,21 +87,14 @@ h2 { font-size: 1rem; margin: 16px 0 8px; color: #ccc; }
 .square.dark .coord { color: #f0d9b5; }
 
 .piece {
-  font-size: calc(var(--sq, 40px) * 0.78);
-  line-height: 1;
-  font-family: "Segoe UI Symbol", "DejaVu Sans", "Noto Sans Symbols 2", serif;
-  font-variant-emoji: text;
+  width: calc(var(--sq, 40px) * 0.88);
+  height: calc(var(--sq, 40px) * 0.88);
+  display: block;
   pointer-events: none;
   z-index: 1;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
 }
-.piece.white {
-  color: #fff;
-  text-shadow: 0 0 1px #000, 0 0 1px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 2px 3px rgba(0,0,0,.5);
-}
-.piece.black {
-  color: #1a1a1a;
-  text-shadow: 0 0 1px #fff3, 0 2px 3px rgba(0,0,0,.4);
-}
+.piece-svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
 .hint {
   position: absolute;
@@ -118,6 +111,7 @@ h2 { font-size: 1rem; margin: 16px 0 8px; color: #ccc; }
   border: 5px solid rgba(20, 20, 20, 0.35);
 }
 
+.captured .piece { width: 22px; height: 22px; margin-right: -5px; filter: none; }
 .captured {
   min-height: 30px;
   display: flex;
