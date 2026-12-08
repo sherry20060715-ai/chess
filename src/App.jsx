@@ -23,7 +23,16 @@ const TIME_CONTROL = 10 * 60 * 1000 // 每人 10 分鐘
 
 const LEVELS = {
   easy: { label: '簡單', options: { maxDepth: 1, timeLimit: 500, randomness: 180 } },
-  medium: { label: '中等', options: { maxDepth: 3, timeLimit: 1500, randomness: 20 } },
+  // 約 Elo 1300：深度 3 搜尋，多數時候走好棋，偶爾走次佳著法，每局約 1~2 次漏著
+  medium: {
+    label: '中等',
+    elo: 1300,
+    options: {
+      maxDepth: 3,
+      timeLimit: 2500,
+      skill: { temperature: 45, maxLoss: 150, blunder: 0.06, blunderWindow: 400 },
+    },
+  },
   hard: { label: '困難', options: { maxDepth: 5, timeLimit: 3000, randomness: 0 } },
 }
 
@@ -726,7 +735,10 @@ function SetupModal({ initial, onStart, onCancel, firstTime }) {
               <div className="field-label">電腦難度</div>
               <div className="opts">
                 {Object.entries(LEVELS).map(([k, v]) => (
-                  <Opt key={k} value={k} cur={level} set={setLevel}>{v.label}</Opt>
+                  <Opt key={k} value={k} cur={level} set={setLevel}>
+                    {v.label}
+                    {v.elo && <span className="elo">約 {v.elo}</span>}
+                  </Opt>
                 ))}
               </div>
             </div>

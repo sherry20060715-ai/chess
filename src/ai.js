@@ -135,7 +135,8 @@ export const sameMove = (a, aPromo, b, bPromo) =>
 
 // options.only：只搜尋指定走法（用來評估實際走出的棋）
 // options.exclude：排除指定走法（用來找次佳著法）
-export function search(state, { maxDepth = 3, timeLimit = 2000, randomness = 0, only = null, exclude = null } = {}) {
+// options.skill：模擬人類棋力，{ temperature, maxLoss, blunder, blunderWindow }（分數單位：百分之一兵）
+export function search(state, { maxDepth = 3, timeLimit = 2000, randomness = 0, only = null, exclude = null, skill = null } = {}) {
   const start = Date.now()
   let nodes = 0
   const checkTime = () => {
@@ -183,12 +184,14 @@ export function search(state, { maxDepth = 3, timeLimit = 2000, randomness = 0, 
   }
 
   let bestResult = { move: rootMoves[0].move, promo: rootMoves[0].promo, score: 0, depth: 0 }
+  let completed = null
   try {
     for (let depth = 1; depth <= maxDepth; depth++) {
       let alpha = -Infinity
       const scored = []
       for (const rm of rootMoves) {
-        const score = -negamax(rm.next, depth - 1, -Infinity, -alpha, 1)
+        // 有 skill 時每個走法都用完整視窗搜尋，才能拿到精確分數來挑「次佳」著法
+        const score = -negamax(rm.next, depth - 1, -Infinity, skill ? Infinity : -alpha, 1)
         // 加入少許隨機性讓低難度不那麼死板
         const noisy = score + (randomness ? (Math.random() - 0.5) * randomness : 0)
         scored.push({ ...rm, score, noisy })
@@ -197,11 +200,38 @@ export function search(state, { maxDepth = 3, timeLimit = 2000, randomness = 0, 
       scored.sort((a, b) => b.noisy - a.noisy)
       rootMoves = scored // 下一輪先搜最佳走法
       bestResult = { move: scored[0].move, promo: scored[0].promo, score: scored[0].score, depth }
+      completed = scored
       if (Math.abs(scored[0].score) > MATE - 100) break // 已找到殺棋
     }
   } catch (e) {
     if (!(e instanceof Timeout)) throw e
   }
+  if (skill && completed) {
+    const pick = pickWithSkill(completed, skill)
+    bestResult = { ...bestResult, move: pick.move, promo: pick.promo, score: pick.score }
+  }
   // score 轉為白方視角
   return { ...bestResult, score: bestResult.score * sign(state), legalCount }
+}
+
+// 依棋力設定挑選著法：
+// - 大多數時候在「與最佳著法差距 ≤ maxLoss」的走法中，依分數加權隨機挑選（差越多越不可能被選）
+// - 偶爾（機率 blunder）走出差距在 maxLoss ~ blunderWindow 之間的壞棋，模擬人類的失誤
+// - 有強制殺棋時一定會走
+function pickWithSkill(scored, { temperature = 50, maxLoss = 150, blunder = 0, blunderWindow = 350 }) {
+  const list = [...scored].sort((a, b) => b.score - a.score)
+  const best = list[0].score
+  if (best > MATE - 100) return list[0]
+  if (blunder && Math.random() < blunder) {
+    const bad = list.filter((m) => best - m.score > maxLoss && best - m.score <= blunderWindow)
+    if (bad.length) return bad[Math.floor(Math.random() * bad.length)]
+  }
+  const pool = list.filter((m) => best - m.score <= maxLoss)
+  const weights = pool.map((m) => Math.exp(-(best - m.score) / temperature))
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0)
+  for (let i = 0; i < pool.length; i++) {
+    r -= weights[i]
+    if (r <= 0) return pool[i]
+  }
+  return pool[0]
 }

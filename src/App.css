@@ -417,3 +417,5 @@ button.small { padding: 4px 10px; font-size: 0.85rem; }
 }
 
 .version { margin-top: 18px; font-size: 0.75rem; color: #777; }
+
+.opt .elo { display: block; font-size: 0.72rem; color: #9ab; margin-top: 1px; }
