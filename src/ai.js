@@ -185,13 +185,16 @@ export function search(state, { maxDepth = 3, timeLimit = 2000, randomness = 0, 
 
   let bestResult = { move: rootMoves[0].move, promo: rootMoves[0].promo, score: 0, depth: 0 }
   let completed = null
+  const skillMargin = skill ? (skill.blunder ? skill.blunderWindow ?? 350 : skill.maxLoss ?? 150) : 0
   try {
     for (let depth = 1; depth <= maxDepth; depth++) {
       let alpha = -Infinity
       const scored = []
       for (const rm of rootMoves) {
-        // 有 skill 時每個走法都用完整視窗搜尋，才能拿到精確分數來挑「次佳」著法
-        const score = -negamax(rm.next, depth - 1, -Infinity, skill ? Infinity : -alpha, 1)
+        // 有 skill 時，只要和目前最佳差距在 margin 內的走法都要拿到精確分數（才能挑「次佳」著法），
+        // 差更多的走法可以直接剪掉
+        const lower = skill ? alpha - skillMargin : alpha
+        const score = -negamax(rm.next, depth - 1, -Infinity, -lower, 1)
         // 加入少許隨機性讓低難度不那麼死板
         const noisy = score + (randomness ? (Math.random() - 0.5) * randomness : 0)
         scored.push({ ...rm, score, noisy })
